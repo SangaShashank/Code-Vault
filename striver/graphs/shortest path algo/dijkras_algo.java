@@ -4,7 +4,9 @@ Each entry in edges[i] is of the form [u, v, weight], where:
 
 u, v → represents the vertex having undirected edge between them
 weight → the weight of the edge between u and v
-Given a source node S. Find the shortest distance of all the vertex from the source vertex S. Return a list of integers denoting shortest distance between each node and source vertex S. If a vertex is not reachable from source then its distance will be 109.
+Given a source node S. Find the shortest distance of all the vertex from the source
+ vertex S. Return a list of integers denoting shortest distance between each node and 
+ source vertex S. If a vertex is not reachable from source then its distance will be 109.
 
 Example 1:
 
@@ -15,7 +17,8 @@ Output: [0, 9]
 
 Explanation:
 
-The shortest distance from node 0(source) to node 0 is 0 and the shortest distance from node 0 to node 1 is 9.
+The shortest distance from node 0(source) to node 0 
+is 0 and the shortest distance from node 0 to node 1 is 9.
 
 Example 2:
 

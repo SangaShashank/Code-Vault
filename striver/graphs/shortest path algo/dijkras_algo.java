@@ -9,8 +9,6 @@ Given a source node S. Find the shortest distance of all the vertex from the sou
  source vertex S. If a vertex is not reachable from source then its distance will be 109.
 
 Example 1:
-
-
 Input: V = 2, edges = [[0,1,9]] , S=0
 
 Output: [0, 9]
@@ -54,6 +52,8 @@ Constraints:
 0 ≤ edges[i][j] ≤ 10000
 1 ≤ edges.size() ≤ [ (V*(V - 1)) / 2 ]
 0 ≤ S < V*/
+// idhi ippudu adjacnecy matrix ki better option 
+// mana clg input style 
 import java.util.*;
 public class dijkras_algo{
     public static void main(String args[]){
@@ -62,7 +62,7 @@ public class dijkras_algo{
         int arr[][] = new int[n][n];
         for (int i=0;i<n;i++){
             for(int j=0;j<n;j++){
-                arr[i][j] = arr[j][i] = s.nextInt();
+                arr[i][j] = s.nextInt();
             }
         }
         int source = s.nextInt();
@@ -74,7 +74,7 @@ public class dijkras_algo{
         int min_dist[] = new int[arr.length];
         //prerequistes anukoo iga 
         for (int i=0;i<arr.length;i++) min_dist[i] = Integer.MAX_VALUE;
-        min_dist[source] = 0;
+        min_dist[source] = 0; // ofc kada 
         for(int i=0;i<arr.length;i++){
             //pick the unvisited smallest index 
             int u = min_dist_vertex(arr,min_dist,visited);

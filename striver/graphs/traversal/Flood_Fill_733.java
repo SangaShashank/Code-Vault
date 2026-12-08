@@ -65,12 +65,13 @@ Fun Facts
 Fun Fact 1
 Fun Fact 2 */
 import java.util.*;
-public class flood_fill{
+public class Flood_Fill_733{
     public static void main(String args[]){
         Scanner s = new Scanner(System.in);
+        int m = s.nextInt();
         int n = s.nextInt();
-        int arr[][]= new int[n][n];
-        for(int i=0;i<n;i++){
+        int arr[][]= new int[m][n];
+        for(int i=0;i<m;i++){
             for(int j=0;j<n;j++) arr[i][j] =s.nextInt();
         }
         int sr = s.nextInt();
@@ -82,6 +83,7 @@ public class flood_fill{
     public static int[][] app1(int grid[][],int n,int sr,int sc , int new_pixel){
         Queue<int []> q = new LinkedList<>();  
         int old_pixel = grid[sr][sc]; // comparision tarvata kavali kada 
+        if (old_pixel == new_pixel) return grid; // this is the edge of infinity loop 
         q.add(new int[]{sr,sc});
         grid[sr][sc] = new_pixel; // enque tarvata visited
         int neighbours [][] = {{0,-1},{-1,0},{1,0},{0,1}};
@@ -99,3 +101,4 @@ public class flood_fill{
         return grid;
     }
 }
+//https://claude.ai/share/07a88b0f-30b4-4205-9578-8c2909b3e662

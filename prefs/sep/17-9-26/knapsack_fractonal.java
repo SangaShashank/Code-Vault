@@ -97,6 +97,7 @@ public class knapsack_fractonal{
 				// fraction case 
 				res += ratio[i]*capacity;
 				capacity -= capacity;
+				break;
 				//System.out.println(res);
 
 			}

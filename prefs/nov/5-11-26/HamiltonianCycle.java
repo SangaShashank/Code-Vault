@@ -101,3 +101,46 @@ public class HamiltonianCycle{
     return true;
 }
 }
+// idi daa lab internal ki bati kottina code 
+/*import java.util.*;
+public class Hamiltonian {
+    static boolean isSafe(int graph[][], int path[], int v, int pos) {
+        if (graph[path[pos - 1]][v] == 0) return false;     // must be adjacent to previous vertex
+        for (int i = 0; i < pos; i++) {
+            if (path[i] == v) return false;                 // already used
+        }
+        return true;
+    }
+    static boolean solve(int graph[][], int path[], int pos, int n) {
+        if (pos == n) {
+            return graph[path[n - 1]][path[0]] == 1;        // last vertex must connect back to start
+        }
+        for (int v = 1; v < n; v++) {
+            if (isSafe(graph, path, v, pos)) {
+                path[pos] = v;                              // place
+                if (solve(graph, path, pos + 1, n)) return true;
+                path[pos] = -1;                             // backtrack
+            }
+        }
+        return false;
+    }
+    public static void main(String[] args) {
+        Scanner s = new Scanner(System.in);
+        int n = s.nextInt();
+        int graph[][] = new int[n][n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                graph[i][j] = s.nextInt();
+        int path[] = new int[n];
+        Arrays.fill(path, -1);
+        path[0] = 0;                                        // start from vertex 0
+        if (solve(graph, path, 1, n)) {
+            System.out.print("Hamiltonian Cycle: ");
+            for (int i = 0; i < n; i++) System.out.print(path[i] + " ");
+            System.out.println(path[0]);                    // come back to start
+        } else {
+            System.out.println("No Hamiltonian Cycle");
+        }
+    }
+}
+ */

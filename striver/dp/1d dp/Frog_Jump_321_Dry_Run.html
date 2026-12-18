@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frog Jump dry run</title>
+<style>
+:root{--bg:#eef4ef;--card:#fff;--ink:#14241b;--dim:#5d7266;--line:#cfddd3;--pond:#1f7a5c;--hi:#ffe27a;--hiink:#2b2200;--to:#d9542b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a15;--card:#17261f;--ink:#e3efe7;--dim:#93aa9d;--line:#2c4237;--pond:#4cc79a;--hi:#f2cf4a;--hiink:#221b00;--to:#ff8a63;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:14px 14px 90px}
+h1{font-size:22px;margin:0 0 8px}
+h2{font-size:14px;margin:0 0 8px;color:var(--dim)}
+input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+button{cursor:pointer}button:disabled{opacity:.4}
+#say{background:var(--card);border-left:5px solid var(--pond);padding:10px 14px;margin:12px 0;min-height:66px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;min-width:0}
+pre{margin:0;overflow-x:auto;font:12.5px/1.8 ui-monospace,Consolas,monospace}
+pre div{padding:0 6px;white-space:pre;border-radius:3px}
+pre div.on{background:var(--hi);color:var(--hiink);font-weight:700}
+#stairs{display:flex;align-items:flex-end;gap:6px;height:170px}
+.st{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:12px}
+.bar{width:100%;background:var(--line);border-radius:4px 4px 0 0;border:2px solid transparent}
+.st.i .bar{background:var(--pond)}
+.st.j .bar{border-color:var(--to)}
+.tag{height:22px;font-size:17px}
+#vars{display:flex;gap:8px;flex-wrap:wrap}
+.v{border:1px solid var(--line);border-radius:6px;padding:4px 12px;text-align:center;min-width:70px}
+.v b{display:block;font-size:19px}
+.v.new{background:var(--hi);color:var(--hiink)}
+.f{border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-bottom:5px;font:12.5px ui-monospace,Consolas,monospace}
+.f.top{border:2px solid var(--pond)}
+.f span{color:var(--dim);display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+#next{background:var(--pond);color:var(--bg);font-weight:700}
+</style>
+</head>
+<body>
+<h1>Frog Jump: brute force, one line at a time</h1>
+<label>heights (2 to 6 numbers) <input id="in" value="2,1,3"></label>
+<button id="load">Load</button>
+<div id="say" aria-live="polite"></div>
+<div class="grid">
+  <div>
+    <div class="box"><h2>Code (highlighted line is running)</h2><pre id="code"></pre></div>
+  </div>
+  <div>
+    <div class="box"><h2>Stairs: 🐸 is at i, orange outline is j</h2><div id="stairs"></div></div>
+    <div class="box"><h2>Variables in the current call</h2><div id="vars"></div></div>
+    <div class="box"><h2>Recursion stack (newest on top)</h2><div id="stack"></div></div>
+  </div>
+</div>
+<nav>
+  <button id="first">Restart</button>
+  <button id="back">Back</button>
+  <button id="next">Next step</button>
+  <button id="play">Play</button>
+  <span id="count"></span>
+</nav>
+<script>
+const CODE=[
+"public int frogJump(int[] heights) {",
+"    return jump(0, 0, 0, heights);",
+"}",
+"int jump(int i, int j, int energy, int[] heights) {",
+"    if (j >= heights.length) return Integer.MAX_VALUE;",
+"    energy += Math.abs(heights[i] - heights[j]);",
+"    if (j == heights.length - 1) return energy;",
+"    i = j;",
+"    int a = jump(i, i+1, energy, heights);",
+"    int b = jump(i, i+2, energy, heights);",
+"    return Math.min(a, b);",
+"}"];
+const MAX=2147483647, show=x=>x===MAX?"MAX":x===undefined?"?":x;
+let h=[], steps=[], at=0, timer=null;
+
+function build(){
+  steps=[];const stack=[];
+  const snap=(line,text,changed)=>steps.push({line,text,changed,stack:stack.map(f=>({...f}))});
+  function jump(i,j,energy){
+    const f={i,j,energy,args:`jump(${i}, ${j}, ${energy})`};
+    stack.push(f);
+    snap(3,`New call <b>${f.args}</b> is pushed on the stack.`,["i","j","energy"]);
+    const done=(line,val,text)=>{f.ret=val;snap(line,text+" This call now pops off the stack.");stack.pop();return val;};
+    snap(4,`Is j = ${j} past the last index ${h.length-1}? <b>${j>=h.length?"Yes":"No"}</b>.`);
+    if(j>=h.length)return done(4,MAX,"Not a real step, so return <b>MAX</b> (it can never win a min).");
+    const cost=Math.abs(h[i]-h[j]), old=f.energy;
+    f.energy+=cost;
+    snap(5,`Pay for the jump: ${old} + |${h[i]} − ${h[j]}| = <b>${f.energy}</b>.`,["energy"]);
+    snap(6,`Is j = ${j} the top (${h.length-1})? <b>${j===h.length-1?"Yes":"No"}</b>.`);
+    if(j===h.length-1)return done(6,f.energy,`Reached the top. Return <b>${f.energy}</b>.`);
+    f.i=j;
+    snap(7,`The frog now stands on step <b>${j}</b>, so i = ${j}.`,["i"]);
+    snap(8,`First choice: jump 1 step. This call <b>waits here</b> until the child returns.`);
+    f.a=jump(f.i,f.i+1,f.energy);
+    snap(8,`Back in ${f.args}. The 1-step choice returned <b>a = ${show(f.a)}</b>.`,["a"]);
+    snap(9,`Second choice: jump 2 steps. Wait again.`);
+    f.b=jump(f.i,f.i+2,f.energy);
+    snap(9,`Back in ${f.args}. The 2-step choice returned <b>b = ${show(f.b)}</b>.`,["b"]);
+    const m=Math.min(f.a,f.b);
+    return done(10,m,`min(${show(f.a)}, ${show(f.b)}) = <b>${show(m)}</b>.`);
+  }
+  snap(0,"Start. Press <b>Next step</b> (or the right arrow key).");
+  snap(1,"frogJump makes the first call with i = 0, j = 0, energy = 0.");
+  const ans=jump(0,0,0);
+  snap(1,`Finished. The minimum energy is <b>${ans}</b>.`);
+}
+
+function draw(){
+  const s=steps[at], f=s.stack[s.stack.length-1];
+  document.getElementById("say").innerHTML=s.text;
+  [...document.getElementById("code").children].forEach((d,k)=>d.className=k===s.line?"on":"");
+  const max=Math.max(...h,1);
+  document.getElementById("stairs").innerHTML=h.map((v,k)=>`<div class="st${f&&f.i===k?" i":""}${f&&f.j===k?" j":""}"><div class="tag">${f&&f.i===k?"🐸":""}</div><div class="bar" style="height:${12+v/max*100}px"></div><b>${v}</b><span>step ${k}</span></div>`).join("");
+  document.getElementById("vars").innerHTML=f?["i","j","energy","a","b","ret"].map(n=>`<div class="v${(s.changed||[]).includes(n)?" new":""}">${n==="ret"?"returns":n}<b>${show(f[n])}</b></div>`).join(""):"No call is running.";
+  document.getElementById("stack").innerHTML=s.stack.length?s.stack.map((g,k)=>`<div class="f${k===s.stack.length-1?" top":""}">${g.args}<span>i=${g.i} energy=${g.energy} a=${show(g.a)} b=${show(g.b)}${k<s.stack.length-1?" (waiting)":""}</span></div>`).reverse().join(""):"Empty";
+  document.getElementById("count").textContent=`${at+1} / ${steps.length}`;
+  document.getElementById("back").disabled=at===0;
+  document.getElementById("next").disabled=at===steps.length-1;
+}
+function stop(){clearInterval(timer);timer=null;document.getElementById("play").textContent="Play";}
+function go(n){at=Math.max(0,Math.min(steps.length-1,n));draw();}
+function load(){
+  stop();
+  const a=document.getElementById("in").value.split(",").map(x=>x.trim()).filter(x=>x!=="").map(Number);
+  if(a.length<2||a.length>6||a.some(x=>!Number.isInteger(x)||x<0||x>10000)){
+    document.getElementById("say").innerHTML="Enter 2 to 6 whole numbers from 0 to 10000, separated by commas.";return;
+  }
+  h=a;build();go(0);
+}
+document.getElementById("code").innerHTML=CODE.map(l=>`<div>${l.replace(/</g,"&lt;")}</div>`).join("");
+document.getElementById("load").onclick=load;
+document.getElementById("first").onclick=()=>{stop();go(0)};
+document.getElementById("back").onclick=()=>{stop();go(at-1)};
+document.getElementById("next").onclick=()=>{stop();go(at+1)};
+document.getElementById("play").onclick=e=>{
+  if(timer)return stop();
+  e.target.textContent="Pause";
+  timer=setInterval(()=>{go(at+1);if(at===steps.length-1)stop();},5000);
+};
+document.addEventListener("keydown",e=>{
+  if(e.target.id==="in")return;
+  if(e.key==="ArrowRight"){stop();go(at+1)}
+  if(e.key==="ArrowLeft"){stop();go(at-1)}
+});
+load();
+</script>
+</body>
+</html>

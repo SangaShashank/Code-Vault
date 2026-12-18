@@ -36,13 +36,8 @@ public class Mergesort{
         while(left <= mid && right<= high){
             if(arr[left] <= arr[right]){
                 temp[current]  = arr[left];
-                current++; left ++;
-            }
-            else{
-                temp[current] = arr[right];
-                current ++; right++;
-            }
-        }
+       }
+    }
         // leftovers of left half
         while(left<= mid){
             temp[current] = arr[left];
@@ -58,6 +53,7 @@ public class Mergesort{
             arr[low +i] = temp[i];  // idhi deeni actual position , check in dry run ( no other option )
         }
     }
+      
     /* chudaniki arary list tesukunntey simple ayithadi   
     enduku anntey current,inka size gurinchi think cheyalisna avasaram unndadu 
     public static void merge(int arr[], int low, int mid, int high) {

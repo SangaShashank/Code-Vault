@@ -44,13 +44,6 @@ public class minmax_dc{
         int max = Math.max(leftans[1], rightans[1]);
         return (new int[]{min,max});
     }
-
-
-
-
-5
-
-
     public static int [] minmax2(int arr[],int low , int high ){
         if(low == high ){
             return (new int[]{ arr[low], arr[low] }); 
